@@ -8,7 +8,7 @@
 Group your channels and DMs into your own sections, open them from dropdowns, and jump anywhere in one click.<br>
 Local-only. No tracking. It never reads your messages.
 
-[![GitHub stars](https://img.shields.io/github/stars/OWNER/REPO?style=flat&logo=github&label=stars)](https://github.com/OWNER/REPO/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/Kishan-Kumar-Zalavadia/Slack-Productivity-Extension?style=flat&logo=github&label=stars)](https://github.com/OWNER/REPO/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](manifest.json)
 [![Tests](https://img.shields.io/badge/tests-102%20passing-brightgreen)](TESTING.md)
