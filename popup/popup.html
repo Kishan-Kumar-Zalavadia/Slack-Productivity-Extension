@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slack Productivity Strip</title>
+    <link rel="stylesheet" href="../src/ui/css/pages.css" />
+  </head>
+  <body class="popup">
+    <div class="row">
+      <div>
+        <div class="big">Strip</div>
+        <div class="muted" id="state">…</div>
+      </div>
+      <label class="switch" title="Turn the strip on or off">
+        <input type="checkbox" id="enabled" role="switch" aria-label="Show the strip in Slack" />
+        <span class="track"></span>
+      </label>
+    </div>
+    <p class="muted">Off removes everything this extension adds to Slack. Your sections and pins are kept.</p>
+    <div class="links">
+      <button class="btn" id="settings" type="button">Settings &amp; backup</button>
+    </div>
+    <script src="../src/shared/constants.js"></script>
+    <script src="../src/shared/util.js"></script>
+    <script src="../src/shared/model.js"></script>
+    <script src="../src/shared/storage.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

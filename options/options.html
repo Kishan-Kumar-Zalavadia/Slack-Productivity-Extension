@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slack Productivity Strip - Settings</title>
+    <link rel="stylesheet" href="../src/ui/css/pages.css" />
+  </head>
+  <body class="options">
+    <header>
+      <h1>Slack Productivity Strip</h1>
+      <p class="muted">A local, visual layer for Slack on the web. Everything is stored on this device only.</p>
+    </header>
+
+    <section aria-labelledby="h-general">
+      <h2 id="h-general">General</h2>
+      <div class="row">
+        <div class="desc"><strong>Show the strip in Slack</strong><div class="muted">The same switch as the toolbar popup. Off removes the whole visual layer; nothing is deleted.</div></div>
+        <label class="switch"><input type="checkbox" id="enabled" role="switch" aria-label="Show the strip in Slack" /><span class="track"></span></label>
+      </div>
+      <div class="row">
+        <div class="desc"><strong>Theme</strong><div class="muted">Auto follows your browser/system setting.</div></div>
+        <select id="theme" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </div>
+      <div class="row">
+        <div class="desc"><strong>Pinned conversations</strong><div class="muted">Show pins as small chips, or tuck them into one “Pinned” menu.</div></div>
+        <select id="pinnedStyle" aria-label="Pinned style"><option value="chips">Chips on the strip</option><option value="menu">One menu</option></select>
+      </div>
+      <div class="row">
+        <div class="desc"><strong>Strip position</strong><div class="muted">“Reserve space” (default) starts Slack 28 px lower so the strip never covers Slack’s top bar; it adds one page-padding rule and nothing else. “Overlay” floats above Slack and changes nothing in it, but covers the top 28 px of Slack’s header.</div></div>
+        <select id="layoutMode" aria-label="Strip position"><option value="reserve">Reserve space (default)</option><option value="overlay">Overlay</option></select>
+      </div>
+      <div class="row">
+        <div class="desc"><strong>Fast switching for conversations Slack isn’t listing (experimental)</strong><div class="muted">Off by default (it did not work on every Slack). Instead of reloading, the strip asks Slack’s own router to open the conversation, the same way the browser’s Back/Forward buttons do, and checks that Slack really switched. If Slack doesn’t react, it falls back to the option below (and stops trying after repeated failures).</div></div>
+        <label class="switch"><input type="checkbox" id="softNav" role="switch" aria-label="Fast switching for conversations Slack is not listing" /><span class="track"></span></label>
+      </div>
+      <div class="row">
+        <div class="desc"><strong>Open conversations Slack isn’t listing by loading the page</strong><div class="muted">On by default. The strip first opens a conversation inside Slack without reloading (using Slack’s own sidebar link). If Slack isn’t listing it, the strip immediately loads that conversation’s Slack URL instead, which reloads the page. Turn this off to get a short message instead of a reload.</div></div>
+        <label class="switch"><input type="checkbox" id="allowReloadFallback" role="switch" aria-label="Open conversations Slack is not listing by loading the page" /><span class="track"></span></label>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-backup">
+      <h2 id="h-backup">Backup</h2>
+      <p class="muted">Export your sections, pins, colors, labels and preferences to a file, or restore them from one. The file contains conversation names and IDs, so treat it as confidential company metadata.</p>
+      <div class="btns">
+        <button class="btn" id="export" type="button">Export…</button>
+        <button class="btn" id="import" type="button">Import…</button>
+        <input type="file" id="file" accept="application/json,.json" hidden />
+      </div>
+      <div class="msg" id="backupMsg" role="status" aria-live="polite"></div>
+      <div id="importConfirm" hidden>
+        <p id="importSummary"></p>
+        <div class="btns"><button class="btn primary" id="importApply" type="button">Replace my current data</button><button class="btn" id="importCancel" type="button">Cancel</button></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-reset">
+      <h2 id="h-reset">Reset</h2>
+      <p class="muted">These are separate from turning the strip off. Neither touches anything in Slack.</p>
+      <div class="row">
+        <div class="desc"><strong>Reset preferences</strong><div class="muted">Theme, position and the other settings above return to defaults. Your sections and pins are kept.</div></div>
+        <button class="btn" id="resetPrefs" type="button">Reset preferences</button>
+      </div>
+      <div class="row">
+        <div class="desc"><strong>Delete all sections, pins, colors and labels</strong><div class="muted">Permanently removes your organization data for every workspace from this browser. Consider exporting first.</div></div>
+        <button class="btn danger" id="deleteData" type="button">Delete data…</button>
+      </div>
+      <div id="deleteConfirm" hidden>
+        <p><strong>Delete everything this extension has saved?</strong> This cannot be undone.</p>
+        <div class="btns"><button class="btn danger solid" id="deleteYes" type="button">Yes, delete my data</button><button class="btn" id="deleteNo" type="button">Cancel</button></div>
+      </div>
+      <div class="msg" id="resetMsg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="h-perm">
+      <h2 id="h-perm">Permissions &amp; privacy</h2>
+      <ul class="perm">
+        <li><code>storage</code> - saves your sections locally in this browser (<code>chrome.storage.local</code>).</li>
+        <li>Runs only on <code>https://app.slack.com/client/*</code>. No other site access, no cookies, no tabs, no history, no network.</li>
+        <li>Reads only the names and links of conversations in Slack’s sidebar. Never messages, never the composer.</li>
+        <li>No analytics, telemetry, remote code or servers.</li>
+      </ul>
+    </section>
+
+    <script src="../src/shared/constants.js"></script>
+    <script src="../src/shared/util.js"></script>
+    <script src="../src/shared/model.js"></script>
+    <script src="../src/shared/storage.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

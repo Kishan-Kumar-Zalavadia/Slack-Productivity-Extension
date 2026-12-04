@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "Slack Productivity Strip",
+  "short_name": "Slack Strip",
+  "version": "1.0.6",
+  "description": "A local, visual bookmarks-style strip for Slack on the web: custom sections, pinned chats, colors and labels. Touches nothing in Slack, stores everything on your device.",
+  "minimum_chrome_version": "105",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage"],
+  "host_permissions": [],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "action": {
+    "default_title": "Slack Productivity Strip",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://app.slack.com/client/*"],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/util.js",
+        "src/shared/icons.js",
+        "src/shared/model.js",
+        "src/shared/storage.js",
+        "src/core/safety.js",
+        "src/core/store.js",
+        "src/slack/adapter.js",
+        "src/slack/navigator.js",
+        "src/ui/styles.js",
+        "src/ui/layers.js",
+        "src/ui/dnd.js",
+        "src/ui/panels.js",
+        "src/ui/strip.js",
+        "src/ui/organizer.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src 'self' data:;"
+  }
+}

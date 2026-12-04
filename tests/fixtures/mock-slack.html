@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slack</title>
+<style>
+  html,body{margin:0;height:100%;font:14px sans-serif}
+  .top{height:40px;background:#350d36;color:#fff;display:flex;align-items:center;padding:0 12px;gap:12px}
+  .top input{width:300px}
+  .layout{display:flex;height:calc(100vh - 40px)}
+  aside{width:260px;background:#3f0e40;color:#ddd;overflow:auto}
+  aside a{display:block;color:#ddd;padding:3px 12px;text-decoration:none}
+  aside a.active{background:#1164a3;color:#fff}
+  aside h3{margin:8px 12px 2px;font-size:12px;color:#aaa}
+  main{flex:1;padding:12px;overflow:auto}
+  .msg{border-bottom:1px solid #eee;padding:6px 0}
+  .dev{position:fixed;bottom:8px;right:8px;display:flex;gap:6px;z-index:5}
+  .composer{border:1px solid #888;min-height:40px;padding:6px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="top"><b>Acme</b><input data-qa="top_nav_search" placeholder="Search Acme"><span id="unread-badge">3 new</span></div>
+<div class="dev"><button id="rerender">rerender-sidebar</button><button id="slack-nav-general">slack-own-nav</button></div>
+<div class="layout">
+  <div class="p-workspace__sidebar">
+    <aside class="p-channel_sidebar" data-qa="channel_sidebar" id="sidebar"></aside>
+  </div>
+  <main data-qa="message_pane" id="pane"></main>
+</div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var TEAM = (location.pathname.match(/\/client\/([A-Z0-9]+)/) || [])[1] || 'T0TEST01';
+  window.__loadMarker = Math.random().toString(36).slice(2);   // changes only on a full document load
+  window.__escSeen = 0;                                        // Slack-style Escape handler (mark-as-read in real Slack)
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') window.__escSeen++; });
+  // Real Slack moves focus to the message box when you type while no editable element is focused. Events that come
+  // from inside a shadow root are retargeted to the host element, so a naive extension input looks "not editable".
+  window.__shortcuts = [];
+  document.addEventListener('keydown', function(e){ if ((e.ctrlKey || e.metaKey) && e.key.length === 1) window.__shortcuts.push(e.key); });
+  document.addEventListener('keydown', function(e){
+    var t = e.target, tag = t && t.tagName;
+    var editable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable);
+    if (editable || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    var c = document.querySelector('.composer'); if (c) { c.focus(); c.textContent += e.key; window.__stolenKeys = (window.__stolenKeys || '') + e.key; }
+  });
+
+  var CH = [
+    ['C0GENERAL1','general','channel'], ['C0RANDOM01','random','channel'], ['C0DEVOPS01','devops','channel'],
+    ['C0DESIGN01','design','channel'], ['C0RELEASE1','release-notes','channel'], ['C0OFFTOPIC','off-topic','channel'],
+    ['D0ADA00001','Ada Lovelace','dm'], ['D0LINUS001','Linus Torvalds','dm'], ['D0GRACE001','Grace Hopper','dm'],
+    ['G0BACKEND1','backend-group','group'], ['G0OFFSITE1','offsite-plan','group']
+  ];
+  var extra = parseInt(q.get('many') || '0', 10);
+  for (var i = 0; i < extra; i++) CH.push(['C0BULK' + String(1000 + i), 'bulk-channel-' + i, 'channel']);
+  var HIDDEN_FROM_SIDEBAR = ['C0HIDDEN01','C0HIDDEN02'];   // exist in Slack, but are not rendered in the sidebar
+  var names = {}; CH.forEach(function(c){ names[c[0]] = c[1]; }); names['C0HIDDEN01'] = 'not-in-sidebar';
+
+  function currentId(){ var m = location.pathname.match(/\/client\/[A-Z0-9]+\/([CDG][A-Z0-9]+)/); return m && m[1]; }
+
+  function renderSidebar(){
+    var sb = document.getElementById('sidebar');
+    sb.textContent = '';
+    var groups = [['Channels', CH.filter(function(c){return c[2]==='channel';})], ['Direct messages', CH.filter(function(c){return c[2]==='dm';})], ['Groups', CH.filter(function(c){return c[2]==='group';})]];
+    groups.forEach(function(g){
+      var h = document.createElement('h3'); h.textContent = g[0]; sb.appendChild(h);
+      g[1].forEach(function(c){
+        var a = document.createElement('a');
+        a.className = 'p-channel_sidebar__channel' + (c[0] === currentId() ? ' active' : '');
+        a.href = '/client/' + TEAM + '/' + c[0];
+        a.setAttribute('data-qa-channel-id', c[0]);
+        var s = document.createElement('span');
+        s.className = 'p-channel_sidebar__name';
+        s.setAttribute('data-qa', 'channel_sidebar_name_' + c[1]);
+        s.textContent = c[1];
+        a.appendChild(s);
+        var unread = document.createElement('span'); unread.className = 'badge'; unread.textContent = ' (2)'; a.appendChild(unread);
+        sb.appendChild(a);
+      });
+    });
+  }
+
+  function renderPane(){
+    var id = currentId(), pane = document.getElementById('pane');
+    pane.textContent = '';
+    var title = document.createElement('h2'); title.textContent = id ? ((names[id] || id)) : 'Home'; title.id = 'pane-title'; pane.appendChild(title);
+    ['TOP-SECRET-MESSAGE-TEXT quarterly numbers', 'see also '].forEach(function(t, i){
+      var m = document.createElement('div'); m.className = 'msg c-message_kit__message'; m.textContent = t;
+      if (i === 1) { var a = document.createElement('a'); a.href = '/client/' + TEAM + '/C0SECRET99'; a.textContent = 'secret-channel-link'; m.appendChild(a); }
+      pane.appendChild(m);
+    });
+    var comp = document.createElement('div'); comp.className = 'composer'; comp.setAttribute('contenteditable', 'true'); comp.setAttribute('role', 'textbox');
+    comp.textContent = 'DRAFT-SECRET unsent text'; pane.appendChild(comp);
+    document.title = (id ? (CH.some(function(c){return c[0]===id && c[2]==='dm';}) ? names[id] : names[id] || id) : 'Slack') + ' - Acme - Slack';
+  }
+
+  function route(){ renderPane(); var sb = document.getElementById('sidebar'); Array.prototype.forEach.call(sb.querySelectorAll('a'), function(a){ a.classList.toggle('active', a.getAttribute('data-qa-channel-id') === currentId()); }); }
+
+  // Slack-like client-side router: intercept in-app links, push state, re-render. (disabled with ?norouter=1)
+  if (!q.get('norouter')) {
+    document.addEventListener('click', function(e){
+      if (e.defaultPrevented) return;
+      var a = e.target.closest && e.target.closest('a[href^="/client/"]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      history.pushState({}, '', a.getAttribute('href'));
+      route();
+    });
+  }
+  if (!q.get('nopop')) window.addEventListener('popstate', route);   // ?nopop=1: a Slack whose router ignores popstate
+  document.getElementById('slack-nav-general').addEventListener('click', function(){ history.pushState({}, '', '/client/' + TEAM + '/C0GENERAL1'); route(); });
+  document.getElementById('rerender').addEventListener('click', function(){ renderSidebar(); route(); });
+
+  var delay = parseInt(q.get('delay') || '0', 10);
+  if (q.get('nosidebar')) { /* simulates unrecognisable markup: no conversation links at all */ document.getElementById('sidebar').textContent = 'Loading…'; }
+  else if (delay) setTimeout(function(){ renderSidebar(); route(); }, delay);
+  else renderSidebar();
+  renderPane();
+})();
+</script>
+</body>
+</html>
